@@ -1,6 +1,6 @@
 .PHONY: help init check-init check-dev-deps install reinstall clean lint format build test package dev
 
-PLUGIN_NAME := {{.Name}}
+PLUGIN_PACKAGE_NAME := worldcup
 
 DIST_DIR := dist
 SRC_DIR := src
@@ -82,9 +82,10 @@ test: check-init check-dev-deps
 
 package: check-init build
 ifeq ($(OS),Windows_NT)
-	$(POWERSHELL) "if (Test-Path 'wox.plugin.$(PLUGIN_NAME).zip') { Remove-Item -Force 'wox.plugin.$(PLUGIN_NAME).zip' }; if (Test-Path 'wox.plugin.$(PLUGIN_NAME).wox') { Remove-Item -Force 'wox.plugin.$(PLUGIN_NAME).wox' }; Compress-Archive -Path '$(DIST_DIR)\\*' -DestinationPath 'wox.plugin.$(PLUGIN_NAME).zip'; Move-Item 'wox.plugin.$(PLUGIN_NAME).zip' 'wox.plugin.$(PLUGIN_NAME).wox'"
+	$(POWERSHELL) "if (Test-Path 'wox.plugin.$(PLUGIN_PACKAGE_NAME).zip') { Remove-Item -Force 'wox.plugin.$(PLUGIN_PACKAGE_NAME).zip' }; if (Test-Path 'wox.plugin.$(PLUGIN_PACKAGE_NAME).wox') { Remove-Item -Force 'wox.plugin.$(PLUGIN_PACKAGE_NAME).wox' }; Compress-Archive -Path '$(DIST_DIR)\\*' -DestinationPath 'wox.plugin.$(PLUGIN_PACKAGE_NAME).zip'; Move-Item 'wox.plugin.$(PLUGIN_PACKAGE_NAME).zip' 'wox.plugin.$(PLUGIN_PACKAGE_NAME).wox'"
 	$(POWERSHELL) "if (Test-Path '$(DIST_DIR)') { Remove-Item -Recurse -Force '$(DIST_DIR)' }"
 else
-	cd $(DIST_DIR) && zip -r ../wox.plugin.$(PLUGIN_NAME).wox .
-	rm -rf $(DIST_DIR)
+	rm -f "wox.plugin.$(PLUGIN_PACKAGE_NAME).wox"
+	cd "$(DIST_DIR)" && zip -r "../wox.plugin.$(PLUGIN_PACKAGE_NAME).wox" .
+	rm -rf "$(DIST_DIR)"
 endif
