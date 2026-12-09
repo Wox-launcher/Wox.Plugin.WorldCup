@@ -7,17 +7,29 @@
   "Name": "i18n:plugin_name",
   "Description": "i18n:plugin_description",
   "Author": "Wox-Launcher",
-  "Version": "0.0.1",
-  "MinWoxVersion": "2.1.0",
-  "Runtime": "nodejs",
+  "Version": "1.0.0",
+  "MinWoxVersion": "2.5.2",
+  "Runtime": "WASM",
   "Website": "https://github.com/Wox-launcher/Wox.Plugin.WorldCup",
-  "Entry": "index.js",
+  "Entry": "wox_plugin_worldcup.wasm",
   "Icon": "relative:images/app.svg",
   "SupportedOS": [
     "windows",
     "linux",
     "darwin"
   ],
+  "Lifecycle": {
+    "Mode": "on_demand"
+  },
+  "Permissions": {
+    "Network": [
+      "api.fifa.com"
+    ],
+    "Capabilities": [
+      "open_url",
+      "clipboard_write"
+    ]
+  },
   "I18n": {
     "en_US": {
       "action_copy_summary": "Copy Summary",
