@@ -1,11 +1,14 @@
+mod widget;
+
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::time::{SystemTime, UNIX_EPOCH};
 use wox_plugin::{
-    export_wox_plugin, Context, CopyParams, HttpFetchBatchOption, HttpFetchOption, InitParams,
-    LogLevel, OpenUrlOption, PluginResult, Query, QueryRefinement, QueryRefinementOption,
-    QueryResponse, QueryResult, QueryResultRestore, QueryResultTail, ReadCacheOption,
-    RestoreQueryResultRequest, ShowToastMsgOption, WoxApi, WoxImage, WoxPlugin, WriteCacheOption,
+    export_wox_plugin, Context, CopyParams, GetWidgetSnapshotsOption, GetWidgetSnapshotsResult,
+    HttpFetchBatchOption, HttpFetchOption, InitParams, LogLevel, OpenUrlOption, PluginResult,
+    Query, QueryRefinement, QueryRefinementOption, QueryResponse, QueryResult, QueryResultRestore,
+    QueryResultTail, ReadCacheOption, RestoreQueryResultRequest, RunWidgetActionOption,
+    RunWidgetActionResult, ShowToastMsgOption, WoxApi, WoxImage, WoxPlugin, WriteCacheOption,
 };
 
 const BASE_URL: &str = "https://api.fifa.com/api/v3";
@@ -579,22 +582,35 @@ impl WorldCupPlugin {
         language: FifaLanguage,
         now_ms: i64,
     ) -> Result<MatchLoadResult, String> {
-        if let Some(entry) = &self.cache {
-            if entry.language == language && now_ms - entry.fetched_at_ms <= CACHE_TTL_MS {
-                return Ok(MatchLoadResult {
-                    matches: entry.matches.clone(),
-                    stale: false,
-                    warning: None,
-                });
+        self.load_matches_with_force(ctx, api, language, now_ms, false)
+    }
+
+    fn load_matches_with_force(
+        &mut self,
+        ctx: &Context,
+        api: &WoxApi,
+        language: FifaLanguage,
+        now_ms: i64,
+        force_refresh: bool,
+    ) -> Result<MatchLoadResult, String> {
+        if !force_refresh {
+            if let Some(entry) = &self.cache {
+                if entry.language == language && now_ms - entry.fetched_at_ms <= CACHE_TTL_MS {
+                    return Ok(MatchLoadResult {
+                        matches: entry.matches.clone(),
+                        stale: false,
+                        warning: None,
+                    });
+                }
             }
         }
 
-        // Hydrate from disk cache on cold start before hitting the network.
+        // Hydrate from disk cache on cold start before hitting the network (also serves as offline fallback).
         if self.cache.is_none() {
             let disk = api.read_cache(ctx, ReadCacheOption::new(Self::cache_key(language)));
             if disk.success && disk.found {
                 if let Ok(entry) = serde_json::from_str::<CacheEntry>(&disk.data) {
-                    let fresh = now_ms - entry.fetched_at_ms <= CACHE_TTL_MS;
+                    let fresh = !force_refresh && now_ms - entry.fetched_at_ms <= CACHE_TTL_MS;
                     self.cache = Some(entry.clone());
                     if fresh {
                         return Ok(MatchLoadResult {
@@ -1004,6 +1020,24 @@ impl WoxPlugin for WorldCupPlugin {
                 )
                 .with_actions(vec![open_action, copy_action]),
         ))
+    }
+
+    fn get_widget_snapshots(
+        &mut self,
+        ctx: &Context,
+        api: &WoxApi,
+        option: GetWidgetSnapshotsOption,
+    ) -> PluginResult<GetWidgetSnapshotsResult> {
+        widget::snapshots(self, ctx, api, option)
+    }
+
+    fn run_widget_action(
+        &mut self,
+        ctx: &Context,
+        api: &WoxApi,
+        option: RunWidgetActionOption,
+    ) -> PluginResult<RunWidgetActionResult> {
+        widget::widget_action(ctx, api, option)
     }
 }
 

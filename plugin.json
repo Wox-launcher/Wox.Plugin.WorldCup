@@ -7,7 +7,7 @@
   "Name": "i18n:plugin_name",
   "Description": "i18n:plugin_description",
   "Author": "Wox-Launcher",
-  "Version": "1.0.0",
+  "Version": "1.1.0",
   "MinWoxVersion": "2.5.2",
   "Runtime": "WASM",
   "Website": "https://github.com/Wox-launcher/Wox.Plugin.WorldCup",
@@ -30,6 +30,54 @@
       "clipboard_write"
     ]
   },
+  "Widgets": [
+    {
+      "Id": "matches",
+      "Name": "i18n:widget_matches_name",
+      "Description": "i18n:widget_matches_description",
+      "Template": "list",
+      "Title": "i18n:widget_matches_name",
+      "TitleIcon": "relative:images/app.svg",
+      "RefreshIntervalSeconds": 60,
+      "SettingDefinitions": [
+        {
+          "Type": "select",
+          "Value": {
+            "Key": "status",
+            "Label": "i18n:refinement_status",
+            "DefaultValue": "all",
+            "Options": [
+              {
+                "Label": "i18n:refinement_status_all",
+                "Value": "all"
+              },
+              {
+                "Label": "i18n:refinement_status_live",
+                "Value": "live"
+              },
+              {
+                "Label": "i18n:refinement_status_upcoming",
+                "Value": "upcoming"
+              },
+              {
+                "Label": "i18n:refinement_status_finished",
+                "Value": "finished"
+              }
+            ]
+          }
+        },
+        {
+          "Type": "textbox",
+          "Value": {
+            "Key": "team",
+            "Label": "i18n:widget_team_label",
+            "Tooltip": "i18n:widget_team_tooltip",
+            "DefaultValue": ""
+          }
+        }
+      ]
+    }
+  ],
   "I18n": {
     "en_US": {
       "action_copy_summary": "Copy Summary",
@@ -56,7 +104,13 @@
       "status_live": "Live",
       "status_tbd": "TBD",
       "status_upcoming": "Upcoming",
-      "tail_using_cached_data": "Cached"
+      "tail_using_cached_data": "Cached",
+      "widget_empty_subtitle": "Try changing the status or team filter.",
+      "widget_matches_description": "Track live scores, upcoming fixtures, and recent World Cup results.",
+      "widget_matches_name": "World Cup Matches",
+      "widget_open_match": "Open {title}",
+      "widget_team_label": "Team Filter",
+      "widget_team_tooltip": "Optional country code, team name, or stage filter (e.g. BRA, Argentina)."
     },
     "zh_CN": {
       "action_copy_summary": "复制比赛摘要",
@@ -83,7 +137,13 @@
       "status_live": "直播中",
       "status_tbd": "待定",
       "status_upcoming": "未开始",
-      "tail_using_cached_data": "缓存"
+      "tail_using_cached_data": "缓存",
+      "widget_empty_subtitle": "可尝试调整状态或球队筛选条件。",
+      "widget_matches_description": "查看世界杯实时比分、即将开始的赛程和近期赛果。",
+      "widget_matches_name": "世界杯赛程与比分",
+      "widget_open_match": "打开 {title}",
+      "widget_team_label": "球队筛选",
+      "widget_team_tooltip": "可选，按国家代码、球队名称或阶段筛选（如 BRA、阿根廷）。"
     }
   }
 }
